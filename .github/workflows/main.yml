@@ -1,36 +1,36 @@
 name: Build Gaston AI Producer MK
 
 on:
-workflow_dispatch:
-push:
+  workflow_dispatch:
+  push:
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Get project
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Extract ZIP
-    run: |
-      mkdir project
-      unzip -o *.zip -d project
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -o *.zip -d project
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Build APK
-    working-directory: project
-    run: |
-      chmod +x gradlew
-      ./gradlew assembleDebug
+      - name: Build APK
+        working-directory: project
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-  - name: Save APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: GASTON-AI-PRODUCER-MK
-      path: project/app/build/outputs/apk/debug/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gaston-AI-Producer-MK
+          path: project/app/build/outputs/apk/debug/*.apk
