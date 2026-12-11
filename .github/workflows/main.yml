@@ -10,7 +10,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract ZIP
+      - name: Extract project
         run: |
           mkdir project
           unzip -o *.zip -d project
@@ -21,10 +21,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Build APK
+        working-directory: project
         run: |
-          find project -name gradlew -type f
-          find project -name build.gradle.kts -o -name build.gradle
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GASTON-AI-PRODUCER-MK
+          path: project/app/build/outputs/apk/debug/*.apk
