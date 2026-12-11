@@ -1,18 +1,23 @@
 name: Gaston AI Producer MK
 
-on:
-  push:
-  workflow_dispatch:
+'on': [push, workflow_dispatch]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract ZIP
-        run: unzip -o *.zip -d project
+        run: |
+          mkdir project
+          unzip -o *.zip -d project
+
+      - name: Find Gradle project
+        run: |
+          find project -name settings.gradle.kts -print
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -24,11 +29,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        working-directory: project
-        run: gradle assembleDebug
+        run: |
+          ROOT_DIR=$(dirname "$(find project -name settings.gradle.kts -type f | head -n 1)")
+          echo "Projet trouvé dans : $ROOT_DIR"
+          cd "$ROOT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Gaston-AI-Producer-MK
-          path: project/app/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
